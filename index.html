@@ -1,28 +1,156 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Test envoi mobile</title>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Déclaration de non-conformité</title>
 <style>
-body{font-family:'Trebuchet MS',sans-serif;max-width:560px;margin:0 auto;padding:12px}
-h1{font-size:18px;background:#FFCC00;padding:8px;margin:0 0 10px}
-label{display:block;background:#D9D9D9;font-weight:bold;padding:4px 8px;margin-top:12px}
-textarea,input[type=text]{width:100%;box-sizing:border-box;font:inherit;padding:8px;background:#EBF1DE;border:1px solid #888}
-button{font:inherit;font-size:16px;padding:12px;width:100%;margin-top:14px;background:#0070C0;color:#fff;border:0}
-#log{background:#F2F2F2;padding:8px;margin-top:12px;font-size:13px;white-space:pre-wrap}
-</style></head><body>
-<h1>Test d'envoi depuis le téléphone</h1>
-<label>Description du problème (test)</label>
-<textarea id="t" rows="3">Test déclaration NC – pièce abîmée</textarea>
-<label>Photos (appareil photo ou galerie)</label>
-<input type="file" id="p" accept="image/*" multiple>
-<button id="s">Envoyer (menu Partager)</button>
-<div id="log"></div>
+:root{--y:#FFCC00;--g:#EBF1DE;--l:#D9D9D9;--c:#F2F2F2;--b:#0070C0;--ok:#00B050;--wa:#F79646;--ko:#C0504D}
+*{box-sizing:border-box}
+body{font-family:'Trebuchet MS',Arial,sans-serif;margin:0;background:#fff;color:#000}
+main{max-width:640px;margin:0 auto;padding:10px 12px 40px}
+h1{font-size:19px;margin:0 0 4px;padding:10px;background:var(--y);text-align:center}
+.sub{font-size:13px;color:#444;margin:6px 0 10px;text-align:center}
+.sec{background:var(--l);font-weight:bold;padding:6px 10px;margin:16px 0 6px;border:1px solid #000}
+label{display:block;font-size:13px;font-weight:bold;margin:10px 0 3px}
+label i{color:var(--ko);font-style:normal}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:9px;background:var(--g);border:1px solid #777;border-radius:0}
+textarea{min-height:100px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.hint{font-size:12px;color:#555;margin-top:2px}
+.warn{display:none;background:#FDEADA;border:2px solid var(--ko);padding:10px;margin-top:8px;font-weight:bold}
+button{font:inherit;font-size:17px;font-weight:bold;width:100%;padding:14px;margin-top:16px;border:0;color:#fff;background:var(--b);cursor:pointer}
+button.alt{background:#fff;color:var(--b);border:2px solid var(--b)}
+button:disabled{opacity:.5}
+#photos{background:#fff}
+#thumbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#thumbs img{width:72px;height:72px;object-fit:cover;border:1px solid #777}
+#msg{margin-top:14px;padding:10px;display:none;border:2px solid;white-space:pre-wrap}
+#msg.ok{display:block;border-color:var(--ok);background:#E6F4EA}
+#msg.ko{display:block;border-color:var(--ko);background:#FDEADA}
+#cfg{font-size:12px;margin-top:20px;color:#555}
+</style></head><body><main>
+<h1>Déclaration de non-conformité</h1>
+<div class="sub">À remplir par toute personne qui constate un problème (pièce, produit, colis, process).<br>Les champs marqués <b style="color:#C0504D">*</b> sont obligatoires, les autres peuvent rester vides.</div>
+<form id="f" autocomplete="off">
+<div class="sec">1 - Qui et quand</div>
+<label>Votre nom <i>*</i></label><input id="declarant" required>
+<div class="row"><div><label>Date du constat <i>*</i></label><input type="date" id="date" required></div>
+<div><label>Service <i>*</i></label><select id="service" required><option value="">Choisir…</option></select></div></div>
+<label>Type de problème <i>*</i></label><select id="type" required><option value="">Choisir…</option></select>
+<div class="hint">INTERNE : détecté chez nous · FOURNISSEUR : reçu non conforme · CLIENT : retour ou réclamation · TRANSPORT : dégâts de transport</div>
+
+<div class="sec">2 - Quoi</div>
+<label>Référence pièce / produit</label><input id="ref" inputmode="text">
+<div class="hint">Laissez vide si le problème concerne un colis, un emballage ou un élément sans référence.</div>
+<label>Désignation / description courte de l'objet</label><input id="designation">
+<div class="row3"><div><label>Quantité</label><input id="qte" type="number" min="0" step="any" inputmode="decimal"></div>
+<div style="grid-column:span 2"><label>Unité</label><select id="unite"><option>pièces</option><option>colis</option><option>palettes</option><option>kg</option><option>mètres</option><option>lots</option><option>autre</option></select></div></div>
+<label>N° d'OF, commande, fournisseur ou client</label><input id="tiers">
+<label>Description du problème <i>*</i></label><textarea id="description" required placeholder="Que voyez-vous ? Combien de pièces ? Où ? Depuis quand ?"></textarea>
+
+<div class="sec">3 - Sécurité et risque</div>
+<label>Y a-t-il un danger pour la sécurité (personnes, environnement) ?</label>
+<select id="danger"><option>Non</option><option>Oui</option><option>Je ne sais pas</option></select>
+<div class="warn" id="wdanger">⚠ DANGER : arrêtez l'utilisation, isolez les pièces et PRÉVENEZ IMMÉDIATEMENT le service qualité (en direct ou par téléphone), sans attendre le traitement de cette déclaration.</div>
+<label>Des produits déjà livrés à des clients sont-ils concernés ?</label>
+<select id="livres"><option>Non</option><option>Oui</option><option>Je ne sais pas</option></select>
+<label>Les pièces non conformes ont-elles été isolées ? Où ?</label><input id="isolees" placeholder="ex. oui, zone R, palette 3">
+<label>N° de série, lots ou clients concernés (si connus)</label><input id="serie">
+
+<div class="sec">4 - Photos (recommandées, 2 à 3)</div>
+<input type="file" id="photos" accept="image/*" multiple>
+<div class="hint">Photo d'ensemble + photo du défaut de près. Elles sont réduites automatiquement avant l'envoi.</div>
+<div id="thumbs"></div>
+
+<button type="button" id="bdep" style="display:none">Déposer la déclaration (dossier S:)</button>
+<button type="button" id="bmail" style="display:none">Envoyer par e-mail (menu Partager)</button>
+<button type="button" class="alt" id="bcopy" style="display:none">Copier l'adresse du destinataire</button>
+<div id="msg"></div>
+</form>
+<div id="cfg"></div>
+</main>
 <script>
-const log=m=>document.getElementById('log').textContent+=m+"\n";
-log('Page sécurisée (https) : '+(window.isSecureContext?'OUI':'NON'));
-log('Partage disponible : '+(navigator.share?'OUI':'NON'));
-document.getElementById('s').onclick=async()=>{
- const files=[...document.getElementById('p').files];
- const data={title:'[NC] TEST DEC-TEST',text:document.getElementById('t').value,files};
- log('Partage de fichiers possible : '+(navigator.canShare&&navigator.canShare({files})?'OUI':'NON'));
- try{await navigator.share(data);log('Partage lancé : OK')}
- catch(e){log('Échec : '+e.name+' – '+e.message)}};
-</script></body></html>
+const SERVICES=["R&D","ENTRETIEN","INFORMATIQUE","COMMERCIAL","ACHATS","QSE","SAV","USINAGE","MONTAGE ERDÉ","EMBALLAGE ERDÉ","EXPEDITION ERDÉ","RECEPTION ERDÉ","MONTAGE EXPERT","EMBALLAGE EXPERT","RECEPTION EXPERT","EXPEDITION EXPERT"];
+const TYPES=["INTERNE","FOURNISSEUR","CLIENT","TRANSPORT","AUTRES"];
+const $=id=>document.getElementById(id);
+const isMobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
+const canDir='showDirectoryPicker' in window;
+SERVICES.forEach(s=>$('service').add(new Option(s,s)));TYPES.forEach(s=>$('type').add(new Option(s,s)));
+const pad=n=>String(n).padStart(2,'0');
+const today=new Date();$('date').value=today.getFullYear()+'-'+pad(today.getMonth()+1)+'-'+pad(today.getDate());
+try{const d=localStorage.getItem('nc_decl');if(d)$('declarant').value=d;const s=localStorage.getItem('nc_serv');if(s)$('service').value=s}catch(e){}
+/* adresse destinataire : lue dans le lien (#a=...), jamais écrite dans la page */
+let addr='';try{const m=location.hash.match(/a=([^&]+)/);if(m){addr=decodeURIComponent(m[1]);try{localStorage.setItem('nc_addr',addr)}catch(e){}}else{addr=localStorage.getItem('nc_addr')||''}}catch(e){}
+$('bdep').style.display=(!isMobile&&canDir)?'block':'none';
+$('bmail').style.display=(isMobile&&navigator.share)?'block':'none';
+$('bcopy').style.display=(isMobile&&navigator.share&&addr)?'block':'none';
+if(!$('bdep').style.display.includes('block')&&!$('bmail').style.display.includes('block'))
+ $('cfg').textContent='Ce navigateur ne permet pas l\'envoi. Utilisez Edge ou Chrome sur PC, ou Chrome sur téléphone Android.';
+$('danger').onchange=()=>{$('wdanger').style.display=$('danger').value==='Oui'?'block':'none'};
+$('bcopy').onclick=async()=>{try{await navigator.clipboard.writeText(addr);show('Adresse copiée : '+addr+'\nCollez-la dans le champ « À » du mail.','ok')}catch(e){show('Adresse : '+addr,'ok')}};
+function show(t,c){const m=$('msg');m.className=c;m.textContent=t;m.scrollIntoView({behavior:'smooth',block:'center'})}
+
+/* photos réduites : 1600 px max, JPEG */
+let photos=[];
+$('photos').onchange=async()=>{
+ photos=[];$('thumbs').innerHTML='';
+ for(const f of [...$('photos').files].slice(0,6)){
+  try{const bmp=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+   const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*k);cv.height=Math.round(bmp.height*k);
+   cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+   const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.82));
+   photos.push(blob);const im=new Image();im.src=URL.createObjectURL(blob);$('thumbs').appendChild(im)}
+  catch(e){photos.push(f)}
+ }};
+
+function clean(v){return String(v||'').replace(/\s*[\r\n]+\s*/g,' / ').trim()}
+function build(){
+ const d=new Date(),id='DEC-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds());
+ const L=[['DEC',id],['DEPOSE_LE',d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())],
+  ['DECLARANT',$('declarant').value],['DATE_CONSTAT',$('date').value],['SERVICE',$('service').value],['TYPE',$('type').value],
+  ['REF',$('ref').value],['DESIGNATION',$('designation').value],['QTE',$('qte').value],['UNITE',$('unite').value],['TIERS_OF',$('tiers').value],
+  ['DESCRIPTION',$('description').value],['DANGER',$('danger').value],['LIVRES',$('livres').value],['ISOLEES',$('isolees').value],
+  ['SERIE_CLIENTS',$('serie').value],['NB_PHOTOS',photos.length]];
+ return{id,text:L.map(([k,v])=>k+': '+clean(v)).join('\r\n')+'\r\n'};
+}
+function valid(){
+ const f=$('f');if(!f.checkValidity()){f.reportValidity();return false}
+ try{localStorage.setItem('nc_decl',$('declarant').value);localStorage.setItem('nc_serv',$('service').value)}catch(e){}
+ return true}
+function safe(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+function reset(){$('f').reset();photos=[];$('thumbs').innerHTML='';$('danger').onchange();
+ try{const d=localStorage.getItem('nc_decl');if(d)$('declarant').value=d;const s=localStorage.getItem('nc_serv');if(s)$('service').value=s}catch(e){}
+ $('date').value=today.getFullYear()+'-'+pad(today.getMonth()+1)+'-'+pad(today.getDate())}
+
+/* --- dossier mémorisé (IndexedDB) --- */
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('nc',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function getH(){try{const db=await idb();return await new Promise(r=>{const q=db.transaction('h').objectStore('h').get('dir');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}}
+async function setH(h){try{const db=await idb();db.transaction('h','readwrite').objectStore('h').put(h,'dir')}catch(e){}}
+async function dirHandle(){
+ let h=await getH();
+ if(h){try{if(await h.queryPermission({mode:'readwrite'})==='granted'||await h.requestPermission({mode:'readwrite'})==='granted')return h}catch(e){}}
+ h=await window.showDirectoryPicker({mode:'readwrite'});await setH(h);return h}
+async function put(dir,name,data){const fh=await dir.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(data);await w.close()}
+
+$('bdep').onclick=async()=>{
+ if(!valid())return;$('bdep').disabled=true;
+ try{
+  const root=await dirHandle(),{id,text}=build();
+  const name=id+'_'+safe($('service').value)+'_'+safe($('declarant').value);
+  const sub=await root.getDirectoryHandle(name,{create:true});
+  for(let i=0;i<photos.length;i++)await put(sub,'photo_'+(i+1)+'.jpg',photos[i]);
+  await put(sub,'declaration.txt',new Blob(['\ufeff'+text],{type:'text/plain;charset=utf-8'})); /* écrit en dernier = déclaration complète */
+  show('Déclaration enregistrée : '+id+'\nDossier : '+name+'\nLe service qualité la verra à la prochaine synchronisation.'+(photos.length?'':'\n(Aucune photo jointe.)'),'ok');reset();
+ }catch(e){show('Échec : '+e.name+' – '+e.message+'\nSi le choix du dossier a été refusé, recommencez et choisissez « 5- DEPOT NC ».','ko')}
+ $('bdep').disabled=false};
+
+$('bmail').onclick=async()=>{
+ if(!valid())return;
+ const{id,text}=build();
+ const files=[new File(['\ufeff'+text],'declaration.txt',{type:'text/plain'}),...photos.map((b,i)=>new File([b],'photo_'+(i+1)+'.jpg',{type:'image/jpeg'}))];
+ const data={title:'[NC] '+id+' – '+$('service').value,text:text,files};
+ if(navigator.canShare&&!navigator.canShare({files})){show('Ce téléphone ne permet pas de partager les fichiers depuis ce navigateur. Utilisez Chrome.','ko');return}
+ try{if(addr)await navigator.clipboard.writeText(addr).catch(()=>{});
+  await navigator.share(data);
+  show('Message préparé : '+id+'\nVérifiez que le destinataire est bien '+(addr||'l\'adresse qualité')+' puis appuyez sur Envoyer dans votre messagerie.','ok');reset()}
+ catch(e){if(e.name!=='AbortError')show('Échec : '+e.name+' – '+e.message,'ko')}};
+</script></main></body></html>
