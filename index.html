@@ -16,7 +16,6 @@ textarea{min-height:100px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .hint{font-size:12px;color:#555;margin-top:2px}
-.warn{display:none;background:#FDEADA;border:2px solid var(--ko);padding:10px;margin-top:8px;font-weight:bold}
 button{font:inherit;font-size:17px;font-weight:bold;width:100%;padding:14px;margin-top:16px;border:0;color:#fff;background:var(--b);cursor:pointer}
 button.alt{background:#fff;color:var(--b);border:2px solid var(--b)}
 button:disabled{opacity:.5}
@@ -47,14 +46,8 @@ button:disabled{opacity:.5}
 <label>N° d'OF, commande, fournisseur ou client</label><input id="tiers">
 <label>Description du problème <i>*</i></label><textarea id="description" required placeholder="Que voyez-vous ? Combien de pièces ? Où ? Depuis quand ?"></textarea>
 
-<div class="sec">3 - Sécurité et risque</div>
-<label>Y a-t-il un danger pour la sécurité (personnes, environnement) ?</label>
-<select id="danger"><option>Non</option><option>Oui</option><option>Je ne sais pas</option></select>
-<div class="warn" id="wdanger">⚠ DANGER : arrêtez l'utilisation, isolez les pièces et PRÉVENEZ IMMÉDIATEMENT le service qualité (en direct ou par téléphone), sans attendre le traitement de cette déclaration.</div>
-<label>Des produits déjà livrés à des clients sont-ils concernés ?</label>
-<select id="livres"><option>Non</option><option>Oui</option><option>Je ne sais pas</option></select>
+<div class="sec">3 - Sécurisation</div>
 <label>Les pièces non conformes ont-elles été isolées ? Où ?</label><input id="isolees" placeholder="ex. oui, zone R, palette 3">
-<label>N° de série, lots ou clients concernés (si connus)</label><input id="serie">
 
 <div class="sec">4 - Photos (recommandées, 2 à 3)</div>
 <input type="file" id="photos" accept="image/*" multiple>
@@ -85,7 +78,6 @@ $('bmail').style.display=(isMobile&&navigator.share)?'block':'none';
 $('bcopy').style.display=(isMobile&&navigator.share&&addr)?'block':'none';
 if(!$('bdep').style.display.includes('block')&&!$('bmail').style.display.includes('block'))
  $('cfg').textContent='Ce navigateur ne permet pas l\'envoi. Utilisez Edge ou Chrome sur PC, ou Chrome sur téléphone Android.';
-$('danger').onchange=()=>{$('wdanger').style.display=$('danger').value==='Oui'?'block':'none'};
 $('bcopy').onclick=async()=>{try{await navigator.clipboard.writeText(addr);show('Adresse copiée : '+addr+'\nCollez-la dans le champ « À » du mail.','ok')}catch(e){show('Adresse : '+addr,'ok')}};
 function show(t,c){const m=$('msg');m.className=c;m.textContent=t;m.scrollIntoView({behavior:'smooth',block:'center'})}
 
@@ -108,8 +100,8 @@ function build(){
  const L=[['DEC',id],['DEPOSE_LE',d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())],
   ['DECLARANT',$('declarant').value],['DATE_CONSTAT',$('date').value],['SERVICE',$('service').value],['TYPE',$('type').value],
   ['REF',$('ref').value],['DESIGNATION',$('designation').value],['QTE',$('qte').value],['UNITE',$('unite').value],['TIERS_OF',$('tiers').value],
-  ['DESCRIPTION',$('description').value],['DANGER',$('danger').value],['LIVRES',$('livres').value],['ISOLEES',$('isolees').value],
-  ['SERIE_CLIENTS',$('serie').value],['NB_PHOTOS',photos.length]];
+  ['DESCRIPTION',$('description').value],['ISOLEES',$('isolees').value],
+  ['NB_PHOTOS',photos.length]];
  return{id,text:L.map(([k,v])=>k+': '+clean(v)).join('\r\n')+'\r\n'};
 }
 function valid(){
@@ -117,7 +109,7 @@ function valid(){
  try{localStorage.setItem('nc_decl',$('declarant').value);localStorage.setItem('nc_serv',$('service').value)}catch(e){}
  return true}
 function safe(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')}
-function reset(){$('f').reset();photos=[];$('thumbs').innerHTML='';$('danger').onchange();
+function reset(){$('f').reset();photos=[];$('thumbs').innerHTML='';
  try{const d=localStorage.getItem('nc_decl');if(d)$('declarant').value=d;const s=localStorage.getItem('nc_serv');if(s)$('service').value=s}catch(e){}
  $('date').value=today.getFullYear()+'-'+pad(today.getMonth()+1)+'-'+pad(today.getDate())}
 
