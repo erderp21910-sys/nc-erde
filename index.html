@@ -31,6 +31,7 @@ button:disabled{opacity:.5}
 <div class="sub">À remplir par toute personne qui constate un problème (pièce, produit, colis, process).<br>Les champs marqués <b style="color:#C0504D">*</b> sont obligatoires, les autres peuvent rester vides.</div>
 <form id="f" autocomplete="off">
 <div class="sec">1 - Qui et quand</div>
+<label>Entreprise concernée <i>*</i></label><select id="entreprise" required><option value="">Choisir…</option><option>ERDE</option><option>EXPERT</option></select>
 <label>Votre nom <i>*</i></label><input id="declarant" required>
 <div class="row"><div><label>Date du constat <i>*</i></label><input type="date" id="date" required></div>
 <div><label>Service <i>*</i></label><select id="service" required><option value="">Choisir…</option></select></div></div>
@@ -62,15 +63,18 @@ button:disabled{opacity:.5}
 <div id="cfg"></div>
 </main>
 <script>
-const SERVICES=["R&D","ENTRETIEN","INFORMATIQUE","COMMERCIAL","ACHATS","QSE","SAV","USINAGE","MONTAGE ERDÉ","EMBALLAGE ERDÉ","EXPEDITION ERDÉ","RECEPTION ERDÉ","MONTAGE EXPERT","EMBALLAGE EXPERT","RECEPTION EXPERT","EXPEDITION EXPERT"];
+const COMMUN=["R&D","ENTRETIEN","INFORMATIQUE","COMMERCIAL","ACHATS","QSE","SAV","USINAGE"];
+const SERVICES_E={ERDE:["MONTAGE ERDÉ","EMBALLAGE ERDÉ","EXPEDITION ERDÉ","RECEPTION ERDÉ"],EXPERT:["MONTAGE EXPERT","EMBALLAGE EXPERT","EXPEDITION EXPERT","RECEPTION EXPERT"]};
 const TYPES=["INTERNE","FOURNISSEUR","CLIENT","TRANSPORT","AUTRES"];
 const $=id=>document.getElementById(id);
 const isMobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
 const canDir='showDirectoryPicker' in window;
-SERVICES.forEach(s=>$('service').add(new Option(s,s)));TYPES.forEach(s=>$('type').add(new Option(s,s)));
+function fillServices(keep){const e=$('entreprise').value,sel=$('service');sel.innerHTML='<option value="">'+(e?'Choisir…':'Choisissez d\'abord l\'entreprise')+'</option>';if(!e)return;COMMUN.concat(SERVICES_E[e]||[]).forEach(s=>sel.add(new Option(s,s)));if(keep&&[...sel.options].some(o=>o.value===keep))sel.value=keep}
+$('entreprise').onchange=()=>{fillServices('');try{localStorage.setItem('nc_ent',$('entreprise').value)}catch(e){}};
+TYPES.forEach(s=>$('type').add(new Option(s,s)));
 const pad=n=>String(n).padStart(2,'0');
 const today=new Date();$('date').value=today.getFullYear()+'-'+pad(today.getMonth()+1)+'-'+pad(today.getDate());
-try{const d=localStorage.getItem('nc_decl');if(d)$('declarant').value=d;const s=localStorage.getItem('nc_serv');if(s)$('service').value=s}catch(e){}
+try{const d=localStorage.getItem('nc_decl');if(d)$('declarant').value=d;const en=localStorage.getItem('nc_ent');if(en){$('entreprise').value=en;fillServices(localStorage.getItem('nc_serv')||'')}else fillServices('')}catch(e){fillServices('')}
 /* adresse destinataire : lue dans le lien (#a=...), jamais écrite dans la page */
 let addr='';try{const m=location.hash.match(/a=([^&]+)/);if(m){addr=decodeURIComponent(m[1]);try{localStorage.setItem('nc_addr',addr)}catch(e){}}else{addr=localStorage.getItem('nc_addr')||''}}catch(e){}
 $('bdep').style.display=(!isMobile&&canDir)?'block':'none';
@@ -97,7 +101,7 @@ $('photos').onchange=async()=>{
 function clean(v){return String(v||'').replace(/\s*[\r\n]+\s*/g,' / ').trim()}
 function build(){
  const d=new Date(),id='DEC-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds());
- const L=[['DEC',id],['DEPOSE_LE',d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())],
+ const L=[['DEC',id],['ENTREPRISE',$('entreprise').value],['DEPOSE_LE',d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())],
   ['DECLARANT',$('declarant').value],['DATE_CONSTAT',$('date').value],['SERVICE',$('service').value],['TYPE',$('type').value],
   ['REF',$('ref').value],['DESIGNATION',$('designation').value],['QTE',$('qte').value],['UNITE',$('unite').value],['TIERS_OF',$('tiers').value],
   ['DESCRIPTION',$('description').value],['ISOLEES',$('isolees').value],
@@ -106,11 +110,11 @@ function build(){
 }
 function valid(){
  const f=$('f');if(!f.checkValidity()){f.reportValidity();return false}
- try{localStorage.setItem('nc_decl',$('declarant').value);localStorage.setItem('nc_serv',$('service').value)}catch(e){}
+ try{localStorage.setItem('nc_decl',$('declarant').value);localStorage.setItem('nc_serv',$('service').value);localStorage.setItem('nc_ent',$('entreprise').value)}catch(e){}
  return true}
 function safe(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function reset(){$('f').reset();photos=[];$('thumbs').innerHTML='';
- try{const d=localStorage.getItem('nc_decl');if(d)$('declarant').value=d;const s=localStorage.getItem('nc_serv');if(s)$('service').value=s}catch(e){}
+ try{const d=localStorage.getItem('nc_decl');if(d)$('declarant').value=d;const en=localStorage.getItem('nc_ent');if(en){$('entreprise').value=en;fillServices(localStorage.getItem('nc_serv')||'')}else fillServices('')}catch(e){fillServices('')}
  $('date').value=today.getFullYear()+'-'+pad(today.getMonth()+1)+'-'+pad(today.getDate())}
 
 /* --- dossier mémorisé (IndexedDB) --- */
@@ -127,7 +131,7 @@ $('bdep').onclick=async()=>{
  if(!valid())return;$('bdep').disabled=true;
  try{
   const root=await dirHandle(),{id,text}=build();
-  const name=id+'_'+safe($('service').value)+'_'+safe($('declarant').value);
+  const name=id+'_'+safe($('entreprise').value)+'_'+safe($('service').value)+'_'+safe($('declarant').value);
   const sub=await root.getDirectoryHandle(name,{create:true});
   for(let i=0;i<photos.length;i++)await put(sub,'photo_'+(i+1)+'.jpg',photos[i]);
   await put(sub,'declaration.txt',new Blob(['\ufeff'+text],{type:'text/plain;charset=utf-8'})); /* écrit en dernier = déclaration complète */
@@ -139,7 +143,7 @@ $('bmail').onclick=async()=>{
  if(!valid())return;
  const{id,text}=build();
  const files=[new File(['\ufeff'+text],'declaration.txt',{type:'text/plain'}),...photos.map((b,i)=>new File([b],'photo_'+(i+1)+'.jpg',{type:'image/jpeg'}))];
- const data={title:'[NC] '+id+' – '+$('service').value,text:text,files};
+ const data={title:'[NC] '+id+' – '+$('entreprise').value+' – '+$('service').value,text:text,files};
  if(navigator.canShare&&!navigator.canShare({files})){show('Ce téléphone ne permet pas de partager les fichiers depuis ce navigateur. Utilisez Chrome.','ko');return}
  try{if(addr)await navigator.clipboard.writeText(addr).catch(()=>{});
   await navigator.share(data);
